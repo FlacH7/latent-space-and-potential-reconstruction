@@ -272,7 +272,11 @@ def _solve_penalized(G, P, lam, rhs, direct_threshold=20_000):
                 try:
                     sol = spla.spsolve(A_j, rhs)
                     if np.all(np.isfinite(sol)):
-                        return sol
+                        # spsolve devuelve un array plano (K,) cuando rhs
+                        # tiene una sola columna (D=1): restaurar la forma
+                        # (K, n_targets) para que los coeficientes conserven
+                        # la dimension de targets.
+                        return np.asarray(sol).reshape(K, rhs.shape[1])
                 except Exception as exc:  # MatrixRankWarning, RuntimeWarning, etc.
                     last_err = exc
         else:
